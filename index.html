@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca de Romance | Tu Diario de Lectura</title>
+    <style>
+        :root {
+            --bg-principal: #faf6f0; /* Beige claro de fondo */
+            --bg-caja: #ffffff;      /* Cajas blancas limpias */
+            --rojo-oscuro: #800020;  /* Rojo oscuro / Borgoña para títulos y acentos */
+            --rojo-hover: #5c0017;   /* Rojo aún más oscuro para hover */
+            --texto-oscuro: #2d2d2d; /* Texto principal legible */
+            --texto-mutado: #6e6e6e; /* Texto secundario suave */
+            --borde: #e6dfd5;        /* Bordes sutiles beige */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-principal);
+            color: var(--texto-oscuro);
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: linear-gradient(135deg, #4a0012 0%, var(--rojo-oscuro) 100%);
+            padding: 40px 20px;
+            text-align: center;
+            color: #ffffff;
+            border-bottom: 3px solid #3d000f;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 38px;
+            letter-spacing: -1px;
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Panel de Control y Filtros */
+        .panel-busqueda {
+            background-color: var(--bg-caja);
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(128, 0, 32, 0.05);
+            border: 1px solid var(--borde);
+        }
+
+        .panel-busqueda h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: var(--rojo-oscuro);
+            font-size: 20px;
+        }
+
+        .grid-filtros {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media(min-width: 768px) {
+            .grid-filtros {
+                grid-template-columns: 2fr 1fr 1fr;
+            }
+        }
+
+        input, select, textarea {
+            background-color: #ffffff;
+            border: 2px solid var(--borde);
+            color: var(--texto-oscuro);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+            width: 100%;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--rojo-oscuro);
+            outline: none;
+        }
+
+        .btn {
+            background-color: var(--rojo-oscuro);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:hover {
+            background-color: var(--rojo-hover);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Secciones de Libros y Agrupaciones */
+        .seccion-titulo {
+            border-bottom: 3px solid var(--rojo-oscuro);
+            padding-bottom: 8px;
+            margin-top: 45px;
+            margin-bottom: 25px;
+            color: var(--rojo-oscuro);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .seccion-titulo h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .bloque-tropo-agrupado {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px dashed var(--rojo-oscuro);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 35px;
+        }
+
+        .titulo-tropo-grupo {
+            color: var(--rojo-oscuro);
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .titulo-tropo-grupo::before {
+            content: "✨";
+        }
+
+        .grid-libros {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        /* Tarjeta de Libro */
+        .libro-card {
+            background-color: var(--bg-caja);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid var(--borde);
+        }
+
+        .libro-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(128, 0, 32, 0.1);
+        }
+
+        .portada-ficticia {
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Capa oscura sobre la imagen para asegurar lectura del título */
+        .portada-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.75) 100%);
+            z-index: 1;
+        }
+
+        .portada-contenido {
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.9);
+        }
+
+        .portada-ficticia .sub-tag {
+            font-size: 11px;
+            background: var(--rojo-oscuro);
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .portada-titulo {
+            font-size: 21px;
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        .libro-info {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            background: #ffffff;
+        }
+
+        .libro-sinopsis {
+            font-size: 13.5px;
+            color: var(--texto-mutado);
+            margin: 0 0 15px 0;
+            line-height: 1.45;
+            flex-grow: 1;
+        }
+
+        /* Sistema de Interacción */
+        .acciones-organizar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .btn-sm {
+            padding: 9px;
+            font-size: 12px;
+            background-color: #f1ede6;
+            color: var(--texto-oscuro);
+            border: 1px solid var(--borde);
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-sm:hover {
+            background-color: var(--borde);
+        }
+
+        .btn-sm.activo {
+            background-color: var(--rojo-oscuro);
+            color: white;
+            border-color: var(--rojo-oscuro);
+        }
+
+        .sistema-calificacion {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 15px;
+            background: #faf8f5;
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--borde);
+        }
+
+        .estrella {
+            cursor: pointer;
+            font-size: 22px;
+            color: #ccc3b4;
+            transition: color 0.1s;
+        }
+
+        .estrella.activa {
+            color: #d97706; /* Dorado cálido */
+        }
+
+        /* Sección de Comentarios incorporada en la tarjeta */
+        .bloque-comentarios {
+            border-top: 1px solid var(--borde);
+            padding-top: 12px;
+            margin-top: auto;
+        }
+
+        .aviso-vacio {
+            color: var(--texto-mutado);
+            text-align: center;
+            padding: 30px;
+            background: var(--bg-caja);
+            border-radius: 12px;
+            border: 1px dashed var(--borde);
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>💖 Biblioteca de Romance</h1>
+        <p style="margin-top: 8px; font-size: 16px; opacity: 0.9;">Tu Diario de Lectura de Confianza • Organiza por Tropos y Estilos</p>
+    </header>
+
+    <div class="container">
+        
+        <!-- Buscador Inteligente por Tropo -->
+        <div class="panel-busqueda">
+            <h3>🔍 Generador de Historias por Tropo (Portadas Automatizadas por IA)</h3>
+            <div class="grid-filtros">
+                <input type="text" id="inputTropo" placeholder="Escribe una dinámica o tropo (Ej: Enemigos a amantes, Realeza, Amor prohibido...)">
+                <select id="selectIdioma">
+                    <option value="es">Español</option>
+                    <option value="en">Inglés</option>
+                </select>
+                <button class="btn" onclick="generarLibrosPorTropo()">Generar 10 Libros</button>
+            </div>
+        </div>
+
+        <!-- Resultados del Generador -->
+        <div id="bloqueGenerados" style="display:none;">
+            <div class="seccion-titulo">
+                <h2>✨ Historias Inteligentes Recién Generadas</h2>
+            </div>
+            <div class="grid-libros" id="contenedorGenerados"></div>
+        </div>
+
+        <!-- Biblioteca Principal Organizada del Usuario -->
+        <div class="seccion-titulo">
+            <h2>📚 Mi Biblioteca Personal Organizada por Tropo</h2>
+            <select id="filtroBiblioteca" onchange="renderizarBiblioteca()" style="width: auto; padding: 6px 12px;">
+                <option value="todos">Todos mis estados</option>
+                <option value="quiero">Quiero leer</option>
+                <option value="leyendo">Leyendo actualmente</option>
+                <option value="leido">Leídos / Terminados ✔</option>
+            </select>
+        </div>
+        
+        <!-- Aquí se renderizarán los bloques agrupados por tropo -->
+        <div id="contenedorBiblioteca"></div>
+
+    </div>
+
+    <script>
+        // Bancos de vocabulario para generar títulos y sinopsis coherentes según el idioma
+        const componentesLingüisticos = {
+            es: {
+                prefijos: ["El secreto de", "Promesas de", "Cicatrices de", "La melodía de", "Cazando", "Un susurro en", "Bajo el efecto de", "Cartas de", "La ecuación de", "El vals de"],
+                sufijos: ["la medianoche", "tu mirada", "un amor prohibido", "nuestro destino", "el invierno", "las sombras", "un pacto eterno", "la redención", "el amanecer", "tu piel"],
+                sinopsisBase: "En medio de tensiones insoportables, los protagonistas se ven obligados a confrontar sus pasados. Lo que comenzó como un choque inevitable se convierte en una complicidad profunda donde las reglas del juego cambian para siempre."
+            },
+            en: {
+                prefijos: ["The Secret of", "Promises of", "Scars of", "The Melody of", "Chasing", "A Whisper in", "Bound by", "Letters of", "The Equation of", "Whispers of"],
+                sufijos: ["Midnight", "Your Eyes", "Forbidden Love", "Our Destiny", "Winter Days", "The Shadows", "An Eternal Pact", "Redemption", "The Sunrise", "Shattered Glass"],
+                sinopsisBase: "Forced into an impossible situation, the main characters must face their darkest secrets. What started as an unavoidable conflict turns into a burning passion where lines are crossed and rules are broken forever."
+            }
+        };
+
+        // Motor de Selección Automática de Portadas tipo IA por palabras clave
+        function obtenerImagenIA(tropo) {
+            const t = tropo.toLowerCase();
+            
+            // Mapeo inteligente de palabras clave a la mejor foto estética de Unsplash
+            if (t.includes("enemig") || t.includes("enemy") || t.includes("rival")) {
+                return "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=600&auto=format&fit=crop"; // Luces neón fuego/pasión
+            }
+            if (t.includes("real") || t.includes("king") || t.includes("queen") || t.includes("princ") || t.includes("corona")) {
+                return "https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=600&auto=format&fit=crop"; // Joyas/Anillo premium estético
+            }
+            if (t.includes("prohibid") || t.includes("secret") || t.includes("forbid")) {
+                return "https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=600&auto=format&fit=crop"; // Manos entrelazadas en la oscuridad
+            }
+            if (t.includes("vampir") || t.includes("oscur") || t.includes("dark") || t.includes("fantasia") || t.includes("shadow")) {
+                return "https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=600&auto=format&fit=crop"; // Rosa mística oscura
+            }
+            if (t.includes("oficina") || t.includes("boss") || t.includes("jefe") || t.includes("work")) {
+                return "https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=600&auto=format&fit=crop"; // Laptop / Café estético vintage
+            }
+            
+            // Portada por defecto de romance general (Abrazo / Atardecer estético)
+            return "https://images.unsplash.com/photo-1474552226712-ac0f0961a954?w=600&auto=format&fit=crop";
+        }
+
+        // Memoria local para que las reseñas no se borren
+        let miBiblioteca = JSON.parse(localStorage.getItem('miBibliotecaRomance')) || [];
+
+        window.onload = function() {
+            renderizarBiblioteca();
+        };
+
+        // Generador inteligente de 10 libros sin repetir palabras
+        function generarLibrosPorTropo() {
+            const tropo = document.getElementById('inputTropo').value.trim();
+            const idioma = document.getElementById('selectIdioma').value;
+            const contenedor = document.getElementById('contenedorGenerados');
+            
+            if(!tropo) {
+                alert("Por favor escribe un tropo primero, wey.");
+                return;
+            }
+
+            contenedor.innerHTML = "";
+            document.getElementById('bloqueGenerados').style.display = 'block';
+
+            let langBank = componentesLingüisticos[idioma];
+            let prefijosDisponibles = [...langBank.prefijos].sort(() => 0.5 - Math.random());
+            let sufijosDisponibles = [...langBank.sufijos].sort(() => 0.5 - Math.random());
+
+            // Seleccionamos la imagen ideal usando nuestro motor simulador de IA
+            let URL_Portada_IA = obtenerImagenIA(tropo);
+
+            for(let i = 0; i < 10; i++) {
+                if(prefijosDisponibles.length === 0) prefijosDisponibles = [...langBank.prefijos].sort(() => 0.5 - Math.random());
+                if(sufijosDisponibles.length === 0) sufijosDisponibles = [...langBank.sufijos].sort(() => 0.5 - Math.random());
+
+                let prefijo = prefijosDisponibles.splice(0,1)[0];
+                let sufijo = sufijosDisponibles.splice(0,1)[0];
+                let tituloFinal = `${prefijo} ${sufijo}`;
+                
+                let libroId = 'gen_' + Date.now() + '_' + i;
+
+                let card = document.createElement('div');
+                card.className = 'libro-card';
+                card.innerHTML = `
+                    <div class="portada-ficticia" style="background-image: url('${URL_Portada_IA}');">
+                        <div class="portada-overlay"></div>
+                        <div class="portada-contenido">
+                            <span class="sub-tag">${tropo}</span>
+                            <p class="portada-titulo">${tituloFinal}</p>
+                        </div>
+                    </div>
+                    <div class="libro-info">
+                        <p class="libro-sinopsis"><strong>[${idioma.toUpperCase()}]</strong> ${langBank.sinopsisBase}</p>
+                        <div class="acciones-organizar">
+                            <button class="btn-sm" onclick="guardarEnEstado('${libroId}', '${tituloFinal}', '${tropo}', '${URL_Portada_IA}', '${idioma}', 'quiero')">Quiero Leer</button>
+                            <button class="btn-sm" onclick="guardarEnEstado('${libroId}', '${tituloFinal}', '${tropo}', '${URL_Portada_IA}', '${idioma}', 'leyendo')">Leyendo</button>
+                        </div>
+                    </div>
+                `;
+                contenedor.appendChild(card);
+            }
+        }
+
+        // Guardar o cambiar el estado del libro en tu biblioteca personal
+        function guardarEnEstado(id, titulo, tropo, portada, idioma, estado) {
+            let index = miBiblioteca.findIndex(l => l.titulo === titulo);
+            
+            if(index > -1) {
+                miBiblioteca[index].estado = estado;
+            } else {
+                miBiblioteca.push({
+                    id: id,
+                    titulo: titulo,
+                    tropo: tropo,
+                    portada: portada,
+                    idioma: idioma,
+                    estado: estado,
+                    calificacion: 0,
+                    comentario: ""
+                });
+            }
+            
+            actualizarStorage();
+            renderizarBiblioteca();
+        }
+
+        function calificarLibro(id, estrellas) {
+            let libro = miBiblioteca.find(l => l.id === id);
+            if(libro) {
+                libro.calificacion = estrellas;
+                actualizarStorage();
+                renderizarBiblioteca();
+            }
+        }
+
+        function guardarComentario(id) {
+            let txt = document.getElementById(`comment_${id}`).value.trim();
+            let libro = miBiblioteca.find(l => l.id === id);
+            if(libro) {
+                libro.comentario = txt;
+                actualizarStorage();
+                renderizarBiblioteca();
+                alert("¡Nota de lectura guardada con éxito, wey! 📝");
+            }
+        }
+
+        function eliminarLibro(id) {
+            miBiblioteca = miBiblioteca.filter(l => l.id !== id);
+            actualizarStorage();
+            renderizarBiblioteca();
+        }
+
+        function actualizarStorage() {
+            localStorage.setItem('miBibliotecaRomance', JSON.stringify(miBiblioteca));
+        }
+
+        // Renderizado avanzado con AGRUPACIÓN ESTRICTA POR TROPO solicitado
+        function renderizarBiblioteca() {
+            const filtro = document.getElementById('filtroBiblioteca').value;
+            const contenedorPrincipal = document.getElementById('contenedorBiblioteca');
+            contenedorPrincipal.innerHTML = "";
+
+            // 1. Filtrar los libros por estado primero
+            let librosFiltrados = miBiblioteca;
+            if(filtro !== "todos") {
+                librosFiltrados = miBiblioteca.filter(l => l.estado === filtro);
+            }
+
+            if(librosFiltrados.length === 0) {
+                contenedorPrincipal.innerHTML = `<div class="aviso-vacio">Aún no tienes historias guardadas bajo este estado. ¡Genera tus libros arriba y empieza a organizar tu diario! 💖</div>`;
+                return;
+            }
+
+            // 2. Agrupar dinámicamente las historias según su tropo
+            let gruposPorTropo = {};
+            librosFiltrados.forEach(libro => {
+                let nombreTropo = libro.tropo.charAt(0).toUpperCase() + libro.tropo.slice(1).toLowerCase();
+                if(!gruposPorTropo[nombreTropo]) {
+                    gruposPorTropo[nombreTropo] = [];
+                }
+                gruposPorTropo[nombreTropo].push(libro);
+            });
+
+            // 3. Crear los bloques e inyectar las tarjetas correspondientes
+            for(let nombreTropo in gruposPorTropo) {
+                let bloque = document.createElement('div');
+                bloque.className = 'bloque-tropo-agrupado';
+                
+                let tituloGrupo = document.createElement('h3');
+                tituloGrupo.className = 'titulo-tropo-grupo';
+                tituloGrupo.textContent = `Tropo: ${nombreTropo} (${gruposPorTropo[nombreTropo].length})`;
+                bloque.appendChild(tituloGrupo);
+
+                let grid = document.createElement('div');
+                grid.className = 'grid-libros';
+
+                gruposPorTropo[nombreTropo].forEach(libro => {
+                    let estrellasHTML = "";
+                    for(let e = 1; e <= 5; e++) {
+                        let claseActiva = e <= libro.calificacion ? "activa" : "";
+                        estrellasHTML += `<span class="estrella ${claseActiva}" onclick="calificarLibro('${libro.id}', ${e})">★</span>`;
+                    }
+
+                    let card = document.createElement('div');
+                    card.className = 'libro-card';
+                    card.innerHTML = `
+                        <div class="portada-ficticia" style="background-image: url('${libro.portada}');">
+                            <div class="portada-overlay"></div>
+                            <div class="portada-contenido">
+                                <span class="sub-tag">${libro.tropo}</span>
+                                <p class="portada-titulo">${libro.titulo}</p>
+                            </div>
+                        </div>
+                        <div class="libro-info">
+                            <div class="acciones-organizar">
+                                <button class="btn-sm ${libro.estado === 'quiero' ? 'activo' : ''}" onclick="guardarEnEstado('${libro.id}', '${libro.titulo}', '${libro.tropo}', '${libro.portada}', '${libro.idioma}', 'quiero')">Para Luego</button>
+                                <button class="btn-sm ${libro.estado === 'leyendo' ? 'activo' : ''}" onclick="guardarEnEstado('${libro.id}', '${libro.titulo}', '${libro.tropo}', '${libro.portada}', '${libro.idioma}', 'leyendo')">Leyendo</button>
+                                <button class="btn-sm ${libro.estado === 'leido' ? 'activo' : ''}" onclick="guardarEnEstado('${libro.id}', '${libro.titulo}', '${libro.tropo}', '${libro.portada}', '${libro.idioma}', 'leido')">Leído ✔</button>
+                            </div>
+
+                            <div class="sistema-calificacion">
+                                <span style="font-size:12px; margin-right:5px; font-weight:600;">Calificación:</span>
+                                ${estrellasHTML}
+                            </div>
+
+                            <div class="bloque-comentarios">
+                                <textarea id="comment_${libro.id}" rows="2" placeholder="¿Qué te gustó? ¿Tu parte favorita?..." style="font-size:12px; margin-bottom:6px;">${libro.comentario}</textarea>
+                                <div style="display:flex; gap:5px;">
+                                    <button class="btn-sm" style="flex:2; background: var(--rojo-oscuro); color:white; border:none;" onclick="guardarComentario('${libro.id}')">Guardar Reseña</button>
+                                    <button class="btn-sm" style="flex:1; background:#fca5a5; color:#7f1d1d; border:none;" onclick="eliminarLibro('${libro.id}')">🗑</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                bloque.appendChild(grid);
+                contenedorPrincipal.appendChild(bloque);
+            }
+        }
+    </script>
+</body>
+</html>
